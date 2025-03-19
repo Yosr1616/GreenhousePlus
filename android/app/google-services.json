@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "132925602392",
+    "project_id": "greenhouse-177a7",
+    "storage_bucket": "greenhouse-177a7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:132925602392:android:f8dd8c7316fb05fbdf682d",
+        "android_client_info": {
+          "package_name": "com.example.teste"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC39BnVn-CdbNEKxj0Y2-R319RzLTVQ6o8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

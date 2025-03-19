@@ -1,0 +1,2 @@
+C:/Users/najar/test/teste/android/app/.cxx/Debug/4m1538v6/x86/CMakeFiles/edit_cache.dir
+C:/Users/najar/test/teste/android/app/.cxx/Debug/4m1538v6/x86/CMakeFiles/rebuild_cache.dir
