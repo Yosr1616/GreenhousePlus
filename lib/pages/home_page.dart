@@ -80,16 +80,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Center(
               child: SvgPicture.asset(
                 _getSvgPath(),
-                height: 120,
+                height: _selectedIndex == 3 ? 200 : 120,
               ),
             ),
-            const SizedBox(height: 20),
-            Text(
-              _getPageTitle(),
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 60),
+            const SizedBox(height: 40),
+            const SizedBox(height: 0),
             Expanded(child: _getPageContent()),
           ],
         ),
@@ -100,12 +95,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Accueil'),
           BottomNavigationBarItem(
-              icon: Icon(Icons.touch_app), label: 'Control'),
-          BottomNavigationBarItem(icon: Icon(Icons.bar_chart), label: 'Stats'),
+              icon: Icon(Icons.touch_app), label: 'Contrôle'),
           BottomNavigationBarItem(
-              icon: Icon(Icons.settings), label: 'Settings'),
+              icon: Icon(Icons.bar_chart), label: 'Statistiques'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.settings), label: 'Paramètres'),
         ],
       ),
     );
@@ -124,19 +120,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  String _getPageTitle() {
-    switch (_selectedIndex) {
-      case 1:
-        return 'Manual Control';
-      case 2:
-        return 'Stats';
-      case 3:
-        return 'Settings';
-      default:
-        return 'Welcome to your GreenHouse+';
-    }
-  }
-
   Widget _getPageContent() {
     switch (_selectedIndex) {
       case 1:
@@ -144,58 +127,73 @@ class _DashboardScreenState extends State<DashboardScreen> {
             title: 'Irrigation',
             isOn: _irrigationOn,
             onToggle: _toggleIrrigation);
+      case 2:
+        return ControlWidget(
+            title: 'Irrigation',
+            isOn: _irrigationOn,
+            onToggle: _toggleIrrigation);
       case 3:
-        return ListView(
-          padding: const EdgeInsets.all(16.0),
+        return Column(
           children: [
-            _buildSettingsCard(
-              icon: Icons.person,
-              title: 'User Profile',
-              subtitle: 'Edit your profile information',
-              color: const Color(0xFF79C141), // Green shade
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => ProfileEditPage()),
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            _buildSettingsCard(
-              icon: Icons.notifications,
-              title: 'Notification Preferences',
-              subtitle: 'Customize how you receive alerts',
-              color: const Color(0xFF79C141), // Green shade
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => NotificationPreferencesPage()),
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            _buildSettingsCard(
-              icon: Icons.contact_support,
-              title: 'Contact Admin',
-              subtitle: 'Get in touch with the administrator',
-              color: const Color(0xFF79C141), // Green shade
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => ContactAdminPage()),
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            _buildSettingsCard(
-              icon: Icons.logout,
-              title: 'Sign Out',
-              subtitle: 'Log out of your account',
-              color: const Color(0xFF79C141), // Green shade
-              onTap: () {
-                Auth().signOut();
-              },
+            SizedBox(height: 20), // Espace entre l'image et les catégories
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16.0),
+                children: [
+                  _buildSettingsCard(
+                    icon: Icons.person,
+                    title: 'Profil Utilisateur',
+                    subtitle: 'Modifiez les informations de votre profil',
+                    color: const Color(0xFF79C141), // Nuance de vert
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => ProfileEditPage()),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _buildSettingsCard(
+                    icon: Icons.notifications,
+                    title: 'Préférences de Notifications',
+                    subtitle: 'Personnalisez la réception des alertes',
+                    color: const Color(0xFF79C141), // Nuance de vert
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                NotificationPreferencesPage()),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _buildSettingsCard(
+                    icon: Icons.contact_support,
+                    title: 'Contacter l\'Administrateur',
+                    subtitle: 'Contactez l\'administrateur',
+                    color: const Color(0xFF79C141), // Nuance de vert
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => ContactAdminPage()),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _buildSettingsCard(
+                    icon: Icons.logout,
+                    title: 'Déconnexion',
+                    subtitle: 'Déconnectez-vous de votre compte',
+                    color: const Color(0xFF79C141), // Nuance de vert
+                    onTap: () {
+                      Auth().signOut();
+                    },
+                  ),
+                ],
+              ),
             ),
           ],
         );
@@ -206,15 +204,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           mainAxisSpacing: 10,
           children: [
             CategoryCard(
-                title: 'Temperature', icon: Icons.thermostat, value: '25°C'),
+                title: 'Température', icon: Icons.thermostat, value: '25°C'),
             CategoryCard(
-                title: 'Humidity', icon: Icons.water_drop, value: '60%'),
+                title: 'Humidité', icon: Icons.water_drop, value: '60%'),
             CategoryCard(
-                title: 'Soil Moisture', icon: Icons.grass, value: '45%'),
+                title: 'Humidité du Sol', icon: Icons.grass, value: '45%'),
             CategoryCard(
-                title: 'Fire Detection',
+                title: 'Détection d\'Incendie',
                 icon: Icons.local_fire_department,
-                value: 'Safe'),
+                value: 'Sécurisé'),
           ],
         );
     }

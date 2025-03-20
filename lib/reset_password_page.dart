@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:teste/pages/login.register.dart'; // Import the LoginPage
+import 'package:teste/pages/login.register.dart'; // Importer la page de connexion
 
 class ResetPasswordPage extends StatefulWidget {
   const ResetPasswordPage({Key? key}) : super(key: key);
@@ -13,9 +13,9 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   final TextEditingController _emailController = TextEditingController();
   String? _message;
   bool _isLoading = false;
-  bool _emailSent = false; // Track if the reset email has been sent
+  bool _emailSent = false; // Suivi de l'envoi de l'email de réinitialisation
 
-  // Function to validate email format
+  // Fonction pour valider le format de l'email
   bool _isValidEmail(String email) {
     final RegExp emailRegex = RegExp(
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
@@ -26,16 +26,16 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   Future<void> _sendResetEmail() async {
     final email = _emailController.text.trim();
 
-    // Validate email format
+    // Validation du format de l'email
     if (email.isEmpty) {
       setState(() {
-        _message = "Please enter your email address.";
+        _message = "Veuillez entrer votre adresse email.";
       });
       return;
     }
     if (!_isValidEmail(email)) {
       setState(() {
-        _message = "Please enter a valid email address.";
+        _message = "Veuillez entrer une adresse email valide.";
       });
       return;
     }
@@ -48,12 +48,12 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       setState(() {
-        _message = "A reset email has been sent to $email.";
-        _emailSent = true; // Set email sent to true
+        _message = "Un email de réinitialisation a été envoyé à $email.";
+        _emailSent = true; // Marquer l'email comme envoyé
       });
     } on FirebaseAuthException catch (e) {
       setState(() {
-        _message = "Error: ${e.message}";
+        _message = "Erreur : ${e.message}";
       });
     } finally {
       setState(() {
@@ -65,20 +65,21 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFE3EADC), // Match background color
+      backgroundColor: const Color(0xFFE3EADC), // Couleur de fond
       body: SafeArea(
         child: Stack(
           children: [
-            // Main Content
+            // Contenu principal
             Padding(
               padding: const EdgeInsets.all(20.0),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SizedBox(height: 100), // Space for the back icon
+                    const SizedBox(
+                        height: 100), // Espace pour l'icône de retour
                     const Text(
-                      "Reset Password",
+                      "Réinitialisation du Mot de Passe",
                       style: TextStyle(
                         fontSize: 34,
                         fontWeight: FontWeight.bold,
@@ -87,7 +88,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                     ),
                     const SizedBox(height: 20),
                     Image.asset(
-                      'assets/img2.png', // Path to your image in the assets folder
+                      'assets/img2.png', // Chemin de l'image dans le dossier assets
                       width: 150,
                       height: 150,
                     ),
@@ -97,7 +98,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                       decoration: InputDecoration(
                         filled: true,
                         fillColor: const Color.fromARGB(255, 190, 204, 202),
-                        hintText: "Enter your email address",
+                        hintText: "Entrez votre adresse email",
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(25),
                           borderSide: BorderSide.none,
@@ -121,7 +122,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                           minimumSize: const Size(double.infinity, 50),
                         ),
                         child: const Text(
-                          "Send Reset Email",
+                          "Envoyer l'Email de Réinitialisation",
                           style: TextStyle(fontSize: 18, color: Colors.white),
                         ),
                       ),
@@ -138,7 +139,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                               minimumSize: const Size(double.infinity, 50),
                             ),
                             child: const Text(
-                              "Resend Reset Email",
+                              "Renvoyer l'Email de Réinitialisation",
                               style:
                                   TextStyle(fontSize: 18, color: Colors.white),
                             ),
@@ -153,7 +154,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                               );
                             },
                             child: const Text(
-                              "Back to Login",
+                              "Retour à la Connexion",
                               style: TextStyle(
                                 color: Colors.teal,
                                 fontWeight: FontWeight.bold,
@@ -168,7 +169,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         child: Text(
                           _message!,
                           style: TextStyle(
-                            color: _message!.startsWith("Error")
+                            color: _message!.startsWith("Erreur")
                                 ? Colors.red
                                 : Colors.green,
                           ),
@@ -178,7 +179,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                 ),
               ),
             ),
-            // Back Arrow Icon on top of the main content
+            // Icône de retour en haut du contenu principal
             Positioned(
               top: 10,
               left: 10,

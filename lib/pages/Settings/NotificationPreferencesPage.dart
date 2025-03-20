@@ -8,17 +8,17 @@ class NotificationPreferencesPage extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Container(
-          color: const Color(0xFFE3EADC), // Solid background
+          color: const Color(0xFFE3EADC), // Fond uni
           child: Stack(
             children: [
-              // Main Content
+              // Contenu principal
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 40),
-                    // Custom AppBar with Back Button and Title
+                    // Barre d'application personnalisée avec bouton de retour et titre
                     Row(
                       children: [
                         IconButton(
@@ -28,7 +28,7 @@ class NotificationPreferencesPage extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         const Text(
-                          'Notification Preferences',
+                          'Préférences de Notifications',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 28,
@@ -38,36 +38,37 @@ class NotificationPreferencesPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    // Form-like Layout with Notifications Settings
+                    // Disposition de type formulaire pour les paramètres de notifications
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
                           children: [
-                            // Switch List for Notifications
+                            // Interrupteurs pour les notifications
                             SwitchListTile(
-                              title: const Text('Enable Push Notifications',
+                              title: const Text(
+                                  'Activer les Notifications Push',
                                   style: TextStyle(color: Color(0xFF79C141))),
                               value: true,
                               onChanged: (bool value) {
-                                // Handle push notification toggle
+                                // Gérer l'activation/désactivation des notifications push
                               },
                               tileColor:
                                   const Color.fromRGBO(44, 131, 33, 0.082),
                               activeColor: const Color(0xFF79C141),
                             ),
                             SwitchListTile(
-                              title: const Text('Enable SMS Alerts',
+                              title: const Text('Activer les Alertes SMS',
                                   style: TextStyle(color: Color(0xFF79C141))),
                               value: false,
                               onChanged: (bool value) {
-                                // Handle SMS alert toggle
+                                // Gérer l'activation/désactivation des alertes SMS
                               },
                               tileColor:
                                   const Color.fromRGBO(44, 131, 33, 0.082),
                               activeColor: const Color(0xFF79C141),
                             ),
                             const SizedBox(height: 24),
-                            // Save Preferences Button with Gradient Background
+                            // Bouton Enregistrer les Préférences avec fond dégradé
                             Container(
                               width: double.infinity,
                               decoration: BoxDecoration(
@@ -90,9 +91,9 @@ class NotificationPreferencesPage extends StatelessWidget {
                               ),
                               child: ElevatedButton(
                                 onPressed: () {
-                                  // Save notification preferences
+                                  // Enregistrer les préférences de notifications
                                   Navigator.pop(
-                                      context); // Go back to settings page
+                                      context); // Retourner à la page des paramètres
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.transparent,
@@ -104,7 +105,7 @@ class NotificationPreferencesPage extends StatelessWidget {
                                   ),
                                 ),
                                 child: const Text(
-                                  'Save Preferences',
+                                  'Enregistrer les Préférences',
                                   style: TextStyle(
                                     fontSize: 18,
                                     color: Colors.white,

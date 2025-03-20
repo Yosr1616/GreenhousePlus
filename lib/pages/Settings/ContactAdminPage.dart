@@ -30,7 +30,7 @@ class ContactAdminPage extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         const Text(
-                          'Contact Admin',
+                          'Contacter Admin',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 28,

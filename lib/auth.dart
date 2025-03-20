@@ -7,7 +7,7 @@ class Auth {
 
   Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
 
-  /// ✅ **Sign in with email and password (block if email is not verified)**
+  /// ✅ **Connexion avec email et mot de passe (bloquer si l'email n'est pas vérifié)**
   Future<void> signInWithEmailAndPassword({
     required String email,
     required String password,
@@ -18,20 +18,21 @@ class Auth {
         password: password,
       );
 
-      await userCredential.user?.reload(); // Refresh the user's data
+      await userCredential.user
+          ?.reload(); // Actualiser les données de l'utilisateur
 
       if (userCredential.user?.emailVerified == false) {
         await userCredential.user
-            ?.sendEmailVerification(); // Resend verification email
+            ?.sendEmailVerification(); // Renvoyer l'email de vérification
         throw Exception(
-            "Please verify your email before signing in. A new verification email has been sent.");
+            "Veuillez vérifier votre email avant de vous connecter. Un nouvel email de vérification a été envoyé.");
       }
     } on FirebaseAuthException catch (e) {
       throw Exception(_getAuthErrorMessage(e.code));
     }
   }
 
-  /// ✅ **Sign up with email and password (prevent usage until email is verified)**
+  /// ✅ **Inscription avec email et mot de passe (empêcher l'utilisation tant que l'email n'est pas vérifié)**
   Future<void> createUserWithEmailAndPassword({
     required String email,
     required String password,
@@ -42,23 +43,24 @@ class Auth {
         password: password,
       );
 
-      // Send verification email
+      // Envoyer l'email de vérification
       await userCredential.user?.sendEmailVerification();
-      await userCredential.user?.reload(); // Refresh the user's data
+      await userCredential.user
+          ?.reload(); // Actualiser les données de l'utilisateur
 
       throw Exception(
-          "Account created! Please verify your email before signing in.");
+          "Compte créé ! Veuillez vérifier votre email avant de vous connecter.");
     } on FirebaseAuthException catch (e) {
       throw Exception(_getAuthErrorMessage(e.code));
     }
   }
 
-  /// ✅ **Sign out**
+  /// ✅ **Déconnexion**
   Future<void> signOut() async {
     await _firebaseAuth.signOut();
   }
 
-  /// ✅ **Send password reset email**
+  /// ✅ **Envoyer un email de réinitialisation du mot de passe**
   Future<void> sendPasswordResetEmail({required String email}) async {
     try {
       await _firebaseAuth.sendPasswordResetEmail(email: email);
@@ -67,34 +69,35 @@ class Auth {
     }
   }
 
-  /// ✅ **Send email verification**
+  /// ✅ **Envoyer un email de vérification**
   Future<void> sendEmailVerification() async {
     final user = _firebaseAuth.currentUser;
     if (user != null && !user.emailVerified) {
       await user.sendEmailVerification();
     } else {
-      throw Exception("User is not logged in or email is already verified.");
+      throw Exception(
+          "L'utilisateur n'est pas connecté ou l'email est déjà vérifié.");
     }
   }
 
-  /// ✅ **Check if email is verified**
+  /// ✅ **Vérifier si l'email est vérifié**
   bool get isEmailVerified => _firebaseAuth.currentUser?.emailVerified ?? false;
 
-  /// 🔹 **Helper function to handle Firebase error messages**
+  /// 🔹 **Fonction utilitaire pour gérer les messages d'erreur de Firebase**
   String _getAuthErrorMessage(String code) {
     switch (code) {
       case 'user-not-found':
-        return "No account found with this email. Please sign up.";
+        return "Aucun compte trouvé avec cet email. Veuillez vous inscrire.";
       case 'wrong-password':
-        return "Incorrect password. Please try again.";
+        return "Mot de passe incorrect. Veuillez réessayer.";
       case 'email-already-in-use':
-        return "This email is already in use. Please sign in.";
+        return "Cet email est déjà utilisé. Veuillez vous connecter.";
       case 'weak-password':
-        return "The password is too weak. Please choose a stronger password.";
+        return "Le mot de passe est trop faible. Veuillez en choisir un plus fort.";
       case 'invalid-email':
-        return "The email address is invalid.";
+        return "L'adresse email est invalide.";
       default:
-        return "An error occurred. Please try again.";
+        return "Une erreur s'est produite. Veuillez réessayer.";
     }
   }
 }

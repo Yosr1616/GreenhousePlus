@@ -26,7 +26,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
             ListTile(
               leading: const Icon(Icons.photo_library,
                   color: Color.fromARGB(255, 50, 179, 46)),
-              title: const Text('Choose from Gallery',
+              title: const Text('Choisir depuis la galerie',
                   style: TextStyle(color: Color.fromARGB(255, 50, 179, 46))),
               onTap: () async {
                 Navigator.pop(context);
@@ -42,7 +42,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
             ListTile(
               leading: const Icon(Icons.camera_alt,
                   color: Color.fromARGB(255, 50, 179, 46)),
-              title: const Text('Take a Photo',
+              title: const Text('Prendre une photo',
                   style: TextStyle(color: Color.fromARGB(255, 50, 179, 46))),
               onTap: () async {
                 Navigator.pop(context);
@@ -66,17 +66,17 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
     return Scaffold(
       body: SafeArea(
         child: Container(
-          color: const Color(0xFFE3EADC), // Solid red background
+          color: const Color(0xFFE3EADC), // Fond vert uni
           child: Stack(
             children: [
-              // Main Content
+              // Contenu principal
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 40),
-                    // AppBar Replacement
+                    // Remplacement de l'AppBar
                     Row(
                       children: [
                         IconButton(
@@ -86,7 +86,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                         ),
                         const SizedBox(width: 10),
                         const Text(
-                          'Edit Profile',
+                          'Modifier le Profil',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 28,
@@ -96,7 +96,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    // Glassmorphism Card with Gradient Green
+                    // Carte avec dégradé vert
                     Expanded(
                       child: SingleChildScrollView(
                         child: Container(
@@ -104,8 +104,8 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
                               colors: [
-                                const Color.fromARGB(255, 254, 254, 254),
-                                const Color.fromARGB(255, 205, 218, 192)
+                                Color.fromARGB(255, 254, 254, 254),
+                                Color.fromARGB(255, 205, 218, 192)
                               ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -143,7 +143,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                                 ),
                                 const SizedBox(height: 10),
                                 const Text(
-                                  'John Doe',
+                                  'Najar Yosr',
                                   style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
@@ -151,10 +151,10 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                                   ),
                                 ),
                                 const SizedBox(height: 20),
-                                // Name Field
+                                // Champ Nom
                                 TextFormField(
                                   decoration: InputDecoration(
-                                    labelText: 'Name',
+                                    labelText: 'Nom',
                                     labelStyle: const TextStyle(
                                         color: const Color(0xFF79C141)),
                                     hintStyle: TextStyle(
@@ -176,11 +176,12 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                                     prefixIcon: const Icon(Icons.person,
                                         color: const Color(0xFF79C141)),
                                   ),
-                                  validator: (value) =>
-                                      value!.isEmpty ? 'Enter your name' : null,
+                                  validator: (value) => value!.isEmpty
+                                      ? 'Entrez votre nom'
+                                      : null,
                                 ),
                                 const SizedBox(height: 16),
-                                // Email Field
+                                // Champ Email
                                 TextFormField(
                                   decoration: InputDecoration(
                                     labelText: 'Email',
@@ -208,13 +209,13 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                                   keyboardType: TextInputType.emailAddress,
                                   validator: (value) => value!.contains('@')
                                       ? null
-                                      : 'Enter a valid email',
+                                      : 'Entrez un email valide',
                                 ),
                                 const SizedBox(height: 16),
-                                // Password Field
+                                // Champ Mot de passe
                                 TextFormField(
                                   decoration: InputDecoration(
-                                    labelText: 'Password',
+                                    labelText: 'Mot de passe',
                                     labelStyle: const TextStyle(
                                         color: const Color(0xFF79C141)),
                                     hintStyle: TextStyle(
@@ -239,10 +240,10 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                                   obscureText: true,
                                   validator: (value) => value!.length >= 6
                                       ? null
-                                      : 'Password must be at least 6 characters',
+                                      : 'Le mot de passe doit contenir au moins 6 caractères',
                                 ),
                                 const SizedBox(height: 24),
-                                // Save Changes Button
+                                // Bouton Enregistrer les modifications
                                 Container(
                                   width: double.infinity,
                                   decoration: BoxDecoration(
@@ -266,7 +267,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                                   child: ElevatedButton(
                                     onPressed: () {
                                       if (_formKey.currentState!.validate()) {
-                                        // Save profile changes
+                                        // Enregistrer les modifications du profil
                                         Navigator.pop(context);
                                       }
                                     },
@@ -280,7 +281,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                                       ),
                                     ),
                                     child: const Text(
-                                      'Save Changes',
+                                      'Enregistrer les modifications',
                                       style: TextStyle(
                                         fontSize: 18,
                                         color: Colors.white,

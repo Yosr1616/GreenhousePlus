@@ -93,106 +93,123 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Vérification d'e-mail"),
-        backgroundColor: Color(0xFF79C141), // Couleur de l'app bar
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Illustration ou icône
-            Icon(
-              Icons.mark_email_read_outlined,
-              size: 100,
-              color: Color(0xFF79C141),
-            ),
-            const SizedBox(height: 20),
-
-            // Titre
-            const Text(
-              "Vérifiez votre e-mail",
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF79C141),
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            // Message
-            const Text(
-              "Un e-mail de vérification a été envoyé à votre adresse e-mail. "
-              "Veuillez vérifier votre boîte de réception et cliquer sur le lien pour activer votre compte.",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.grey,
-              ),
-            ),
-            const SizedBox(height: 30),
-
-            // Indicateur de chargement
-            if (_isLoading)
-              const CircularProgressIndicator(), // Afficher un indicateur de chargement
-            const SizedBox(height: 20),
-
-            // Bouton pour renvoyer l'e-mail de vérification
-            ElevatedButton.icon(
-              onPressed: () async {
-                try {
-                  await _auth.sendEmailVerification();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("E-mail de vérification renvoyé !"),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text("Erreur : ${e.toString()}"),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              },
-              icon: const Icon(Icons.email_outlined),
-              label: const Text("Renvoyer l'e-mail de vérification"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF79C141),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Option de déconnexion et redirection vers la page d'inscription
-            TextButton(
-              onPressed: () async {
-                await _auth.signOut(); // Déconnexion de l'utilisateur
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => LoginPage(
-                        showRegister:
-                            true), // Force l'affichage du formulaire d'inscription
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.fromARGB(255, 187, 208, 169), Color(0xFF79C141)],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Illustration or icon
+                  Icon(
+                    Icons.mark_email_read_outlined,
+                    size: 100,
+                    color: Colors.white,
                   ),
-                );
-              },
-              child: const Text(
-                "Utiliser une autre adresse e-mail",
-                style: TextStyle(
-                  color: Color(0xFF79C141),
-                  fontWeight: FontWeight.bold,
-                ),
+                  const SizedBox(height: 20),
+
+                  // Title
+                  const Text(
+                    "Verify Your Email",
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Message
+                  const Text(
+                    "A verification email has been sent to your email address. "
+                    "Please check your inbox and click on the link to activate your account.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.white70,
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+
+                  // Loading indicator
+                  if (_isLoading)
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  const SizedBox(height: 20),
+
+                  // Button to resend verification email
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      try {
+                        await _auth.sendEmailVerification();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Verification email resent!"),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Error: ${e.toString()}"),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.email_outlined, color: Colors.white),
+                    label: const Text(
+                      "Resend Verification Email",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25),
+                        side: BorderSide(color: Colors.white),
+                      ),
+                      elevation: 5,
+                      shadowColor: Colors.black.withOpacity(0.3),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Option to log out and redirect to the registration page
+                  TextButton(
+                    onPressed: () async {
+                      await _auth.signOut(); // Déconnexion de l'utilisateur
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => LoginPage(
+                              showRegister:
+                                  true), // Force l'affichage du formulaire d'inscription
+                        ),
+                      );
+                    },
+                    child: const Text(
+                      "Use a different email address",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
