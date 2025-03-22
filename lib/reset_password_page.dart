@@ -83,6 +83,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                       style: TextStyle(
                         fontSize: 34,
                         fontWeight: FontWeight.bold,
+                        fontFamily: 'Times New Roman',
                         color: Color(0xFF79C141),
                       ),
                     ),

@@ -3,6 +3,7 @@ import 'package:teste/auth.dart'; // Import your Auth class
 import 'package:teste/pages/home_page.dart'; // Import your HomePage
 import 'package:teste/pages/login.register.dart';
 import 'dart:async'; // Pour utiliser Timer// Import your sign-in page
+import 'package:teste/pages/ChoosePlant.dart';
 
 class WidgetTree extends StatefulWidget {
   const WidgetTree({Key? key}) : super(key: key);
@@ -62,20 +63,18 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   }
 
   Future<void> _checkEmailVerification() async {
-    // Recharger l'utilisateur pour obtenir l'état de vérification actuel
     await _auth.currentUser?.reload();
 
-    // Vérifier si l'e-mail est vérifié
     setState(() {
       _isEmailVerified = _auth.isEmailVerified;
-      _isLoading = false; // Arrêter l'indicateur de chargement
+      _isLoading = false;
     });
 
-    // Si l'e-mail est vérifié, rediriger vers la page d'accueil
     if (_isEmailVerified) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => HomePage()),
+        MaterialPageRoute(
+            builder: (context) => PlantHome()), // Redirect to PlantHome
       );
     }
   }
@@ -168,7 +167,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                     },
                     icon: const Icon(Icons.email_outlined, color: Colors.white),
                     label: const Text(
-                      "Resend Verification Email",
+                      "Renvoyer L'E-mail",
                       style: TextStyle(color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -199,7 +198,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                       );
                     },
                     child: const Text(
-                      "Use a different email address",
+                      "Changer l'E-mail",
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

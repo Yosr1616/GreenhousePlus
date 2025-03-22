@@ -1,171 +1,165 @@
 import 'package:flutter/material.dart';
-
-void main() {
-  runApp(PlantApp());
-}
-
-class PlantApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Appli Plantes',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.green,
-        scaffoldBackgroundColor: Colors.green[50],
-      ),
-      home: PlantHome(),
-    );
-  }
-}
+import 'package:provider/provider.dart';
+import 'PlantProvider.dart';
+import 'home_page.dart';
+import 'plant_item.dart';
 
 class PlantHome extends StatefulWidget {
+  final bool isFromSettings;
+
+  const PlantHome({Key? key, this.isFromSettings = false}) : super(key: key);
+
   @override
   _PlantHomeState createState() => _PlantHomeState();
 }
 
-class _PlantHomeState extends State<PlantHome> {
-  int? selectedIndex; // Track the selected plant index
+class _PlantHomeState extends State<PlantHome>
+    with SingleTickerProviderStateMixin {
+  int? selectedIndex;
+  late AnimationController _animationController;
+  late Animation<Offset> _slideAnimation;
+
+  final List<String> plantNames = [
+    'Basilic',
+    'Menthe',
+    'Lavande',
+  ];
+
+  final List<String> plantImageAssets = [
+    'assets/basilic.jpg',
+    'assets/menthe.jpg',
+    'assets/lavande.jpg',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: Duration(milliseconds: 700),
+      vsync: this,
+    );
+    _slideAnimation = Tween<Offset>(
+      begin: Offset(0, 1),
+      end: Offset(0, 0),
+    ).animate(CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeOut,
+    ));
+
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final plantProvider = Provider.of<PlantProvider>(context);
+
     return Scaffold(
-      backgroundColor: Colors.green[800],
+      backgroundColor: const Color.fromARGB(255, 88, 199, 95),
       body: SafeArea(
         child: Column(
+          crossAxisAlignment:
+              CrossAxisAlignment.center, // Centrer les éléments horizontalement
           children: [
-            // Intro
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
               child: Column(
+                crossAxisAlignment:
+                    CrossAxisAlignment.center, // Centrer les textes
                 children: [
                   Text(
-                    'Choisissez votre plante',
+                    widget.isFromSettings
+                        ? 'Sélectionnez Votre Plante'
+                        : 'Choisissez votre plante',
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 40,
+                      color: const Color(0xFFE3EADC),
+                      fontSize: 34,
                       fontWeight: FontWeight.bold,
+                      fontFamily: 'Times New Roman',
                     ),
+                    textAlign: TextAlign.center, // Centrer le texte
                   ),
-                  SizedBox(height: 10),
+                  SizedBox(height: 8),
                   Text(
-                    'Plantes tendance pour votre maison',
+                    'Plantes tendances pour votre intérieur',
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
+                      color: Colors.white70,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Times New Roman',
+                    ),
+                    textAlign: TextAlign.center, // Centrer le texte
+                  ),
+                  SizedBox(height: 20),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE3EADC),
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Rechercher',
+                        border: InputBorder.none,
+                        prefixIcon:
+                            Icon(Icons.search, color: Colors.green[900]),
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            // Search Bar
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: TextField(
-                  decoration: InputDecoration(
-                    hintText: 'Rechercher',
-                    border: InputBorder.none,
-                    prefixIcon: Icon(Icons.search, color: Colors.green[800]),
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-                  ),
-                ),
-              ),
-            ),
-            // Plant List
             Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(40),
-                    topRight: Radius.circular(40),
+              child: SlideTransition(
+                position: _slideAnimation,
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE3EADC),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(40),
+                      topRight: Radius.circular(40),
+                    ),
                   ),
-                ),
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: 10, // Replace with your data
-                  itemBuilder: (context, index) {
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedIndex = index; // Update selected index
-                        });
-                      },
-                      child: PlantItem(
-                        name: 'Plante $index',
-                        imageUrl: 'https://via.placeholder.com/150',
-                        isSelected:
-                            selectedIndex == index, // Pass selection state
-                      ),
-                    );
-                  },
+                  child: GridView.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      childAspectRatio: 0.8,
+                    ),
+                    itemCount: plantNames.length,
+                    itemBuilder: (context, index) {
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = index;
+                          });
+                          plantProvider.setSelectedPlant(plantNames[index]);
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (context) => HomePage()),
+                          );
+                        },
+                        child: PlantItem(
+                          name: plantNames[index],
+                          imageUrl: plantImageAssets[index],
+                          isSelected: selectedIndex == index,
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class PlantItem extends StatelessWidget {
-  final String name;
-  final String imageUrl;
-  final bool isSelected;
-
-  const PlantItem({
-    required this.name,
-    required this.imageUrl,
-    this.isSelected = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.all(10),
-      width: 150,
-      decoration: BoxDecoration(
-        color: isSelected
-            ? Colors.green[100]
-            : Colors.white, // Change color if selected
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.3),
-            blurRadius: 10,
-            offset: Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-              child: Image.network(
-                imageUrl,
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: Text(
-              name,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

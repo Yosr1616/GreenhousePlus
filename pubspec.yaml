@@ -39,6 +39,8 @@ dependencies:
   lucide_icons: ^0.257.0
   flutter_svg: ^2.0.0+1
   image_picker: ^1.1.2
+  provider: ^6.1.2 
+  shared_preferences: ^2.5.2
 
 dev_dependencies:
   flutter_test:
@@ -70,7 +72,11 @@ flutter:
     - assets/undraw_build-your-home_5opd.svg
     - assets/undraw_smart-home_9s59.svg
     - assets/undraw_dashboard_p93p.svg
-    - assets/undraw_home-settings_lw7v.svg  # An image asset can refer to one or more resolution-specific "variants", see
+    - assets/undraw_home-settings_lw7v.svg
+    - assets/basilic.jpg
+    - assets/menthe.jpg
+    - assets/lavande.jpg
+ # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
   # For details regarding adding assets from package dependencies, see

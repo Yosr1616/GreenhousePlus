@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart'; // Import Provider
 import 'package:teste/SplashScreen.dart'; // Import SplashScreen
 import 'package:firebase_core/firebase_core.dart'; // Import Firebase Core
+import 'package:teste/pages/PlantProvider.dart'; // Import PlantProvider
 
 Future<void> main() async {
   // Ensure Flutter is initialized
@@ -10,7 +12,12 @@ Future<void> main() async {
   await Firebase.initializeApp();
 
   // Run the app
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => PlantProvider(), // Provide PlantProvider
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

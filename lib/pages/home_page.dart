@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart'; // Import Provider
 import 'Settings/ProfileEditPage.dart'; // Import for ProfileEditPage
 import 'Settings/NotificationPreferencesPage.dart'; // Import for NotificationPreferencesPage
 import 'Settings/ContactAdminPage.dart'; // Import for ContactAdminPage
 import '../auth.dart'; // Import your auth.dart file where Firebase sign-out is handled
+import 'package:teste/pages/PlantProvider.dart'; // Import PlantProvider
+import 'package:teste/pages/ChoosePlant.dart'; // Import PlantProvider
 
 void main() {
   runApp(const HomePage());
@@ -48,6 +51,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final plantProvider =
+        Provider.of<PlantProvider>(context); // Access PlantProvider
+
     return Scaffold(
       backgroundColor: const Color(0xFFE3EADC), // Matching background
       appBar: AppBar(
@@ -78,9 +84,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           children: [
             Center(
-              child: SvgPicture.asset(
-                _getSvgPath(),
-                height: _selectedIndex == 3 ? 200 : 120,
+              child: Column(
+                children: [
+                  SvgPicture.asset(
+                    _getSvgPath(),
+                    height: _selectedIndex == 3 ? 200 : 120,
+                  ),
+                  const SizedBox(
+                      height: 10), // Space between SVG and plant name
+                  Text(
+                    plantProvider.selectedPlant ??
+                        'No plant selected', // Display selected plant
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 40),
@@ -179,6 +200,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         context,
                         MaterialPageRoute(
                             builder: (context) => ContactAdminPage()),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  // Nouveau bouton pour sélectionner une plante
+                  _buildSettingsCard(
+                    icon: Icons.local_florist,
+                    title: 'Sélectionner votre plante',
+                    subtitle: 'Changez la plante que vous souhaitez suivre',
+                    color: const Color(0xFF79C141), // Nuance de vert
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PlantHome(
+                            isFromSettings:
+                                true, // Indique que la page est ouverte depuis les paramètres
+                          ),
+                        ),
                       );
                     },
                   ),
