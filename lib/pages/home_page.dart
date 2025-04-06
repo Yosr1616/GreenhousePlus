@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart'; // Import Provider
-import 'Settings/ProfileEditPage.dart'; // Import for ProfileEditPage
-import 'Settings/NotificationPreferencesPage.dart'; // Import for NotificationPreferencesPage
-import 'Settings/ContactAdminPage.dart'; // Import for ContactAdminPage
-import '../auth.dart'; // Import your auth.dart file where Firebase sign-out is handled
-import 'package:teste/pages/PlantProvider.dart'; // Import PlantProvider
-import 'package:teste/pages/ChoosePlant.dart'; // Import PlantProvider
+import 'package:provider/provider.dart';
+import 'Settings/ProfileEditPage.dart';
+import 'Settings/NotificationPreferencesPage.dart';
+import 'Settings/ContactAdminPage.dart';
+import '../auth.dart';
+import 'package:teste/pages/PlantProvider.dart';
+import 'package:teste/pages/ChoosePlant.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:teste/pages/login.register.dart';
+import 'acceuil.dart';
+import 'controle.dart';
+import 'statistique.dart';
 
 void main() {
   runApp(const HomePage());
@@ -19,7 +24,23 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(primarySwatch: Colors.green),
+      theme: ThemeData(
+        primarySwatch: Colors.green,
+        switchTheme: SwitchThemeData(
+          thumbColor: MaterialStateProperty.resolveWith<Color>((states) {
+            if (states.contains(MaterialState.selected)) {
+              return const Color(0xFF79C141);
+            }
+            return Colors.grey;
+          }),
+          trackColor: MaterialStateProperty.resolveWith<Color>((states) {
+            if (states.contains(MaterialState.selected)) {
+              return const Color(0xFF79C141).withOpacity(0.5);
+            }
+            return Colors.grey.withOpacity(0.5);
+          }),
+        ),
+      ),
       home: const DashboardScreen(),
     );
   }
@@ -34,8 +55,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
-  bool _irrigationOn = false;
-  bool _isCardTapped = false; // State to manage card tap animation
+  bool _isCardTapped = false;
 
   void _onItemTapped(int index) {
     setState(() {
@@ -43,19 +63,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
-  void _toggleIrrigation() {
-    setState(() {
-      _irrigationOn = !_irrigationOn;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    final plantProvider =
-        Provider.of<PlantProvider>(context); // Access PlantProvider
+    final plantProvider = Provider.of<PlantProvider>(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFE3EADC), // Matching background
+      backgroundColor: const Color(0xFFE3EADC),
       appBar: AppBar(
         backgroundColor: Colors.white,
         title: const Text.rich(
@@ -88,30 +101,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   SvgPicture.asset(
                     _getSvgPath(),
-                    height: _selectedIndex == 3 ? 200 : 120,
+                    height: _selectedIndex == 3 ? 100 : 120,
                   ),
-                  const SizedBox(
-                      height: 10), // Space between SVG and plant name
-                  Text(
-                    plantProvider.selectedPlant ??
-                        'No plant selected', // Display selected plant
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                  if (_selectedIndex != 3) const SizedBox(height: 10),
+                  if (_selectedIndex != 3)
+                    Text(
+                      plantProvider.selectedPlant ?? 'No plant selected',
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black87,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
             const SizedBox(height: 40),
-            const SizedBox(height: 0),
             Expanded(child: _getPageContent()),
           ],
         ),
       ),
       bottomNavigationBar: BottomNavigationBar(
-        selectedItemColor: const Color(0xFF79C141), // Green shade
+        selectedItemColor: const Color(0xFF79C141),
         unselectedItemColor: Colors.black,
         currentIndex: _selectedIndex,
         onTap: _onItemTapped,
@@ -144,19 +155,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _getPageContent() {
     switch (_selectedIndex) {
       case 1:
-        return ControlWidget(
-            title: 'Irrigation',
-            isOn: _irrigationOn,
-            onToggle: _toggleIrrigation);
+        return const ControlePage();
       case 2:
-        return ControlWidget(
-            title: 'Irrigation',
-            isOn: _irrigationOn,
-            onToggle: _toggleIrrigation);
+        return const StatistiquePage();
       case 3:
         return Column(
           children: [
-            SizedBox(height: 20), // Espace entre l'image et les catégories
+            const SizedBox(height: 20),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16.0),
@@ -165,7 +170,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     icon: Icons.person,
                     title: 'Profil Utilisateur',
                     subtitle: 'Modifiez les informations de votre profil',
-                    color: const Color(0xFF79C141), // Nuance de vert
+                    color: const Color(0xFF79C141),
                     onTap: () {
                       Navigator.push(
                         context,
@@ -177,9 +182,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(height: 16),
                   _buildSettingsCard(
                     icon: Icons.notifications,
-                    title: 'Préférences de Notifications',
-                    subtitle: 'Personnalisez la réception des alertes',
-                    color: const Color(0xFF79C141), // Nuance de vert
+                    title: 'Notifications',
+                    subtitle: 'Personnalisez les alertes',
+                    color: const Color(0xFF79C141),
                     onTap: () {
                       Navigator.push(
                         context,
@@ -191,10 +196,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   const SizedBox(height: 16),
                   _buildSettingsCard(
+                    icon: Icons.local_florist,
+                    title: 'Sélectionner votre plante',
+                    subtitle: 'Changez la plante que vous souhaitez suivre',
+                    color: const Color(0xFF79C141),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PlantHome(
+                            isFromSettings: true,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  _buildSettingsCard(
                     icon: Icons.contact_support,
                     title: 'Contacter l\'Administrateur',
                     subtitle: 'Contactez l\'administrateur',
-                    color: const Color(0xFF79C141), // Nuance de vert
+                    color: const Color(0xFF79C141),
                     onTap: () {
                       Navigator.push(
                         context,
@@ -204,32 +226,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  // Nouveau bouton pour sélectionner une plante
-                  _buildSettingsCard(
-                    icon: Icons.local_florist,
-                    title: 'Sélectionner votre plante',
-                    subtitle: 'Changez la plante que vous souhaitez suivre',
-                    color: const Color(0xFF79C141), // Nuance de vert
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => PlantHome(
-                            isFromSettings:
-                                true, // Indique que la page est ouverte depuis les paramètres
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 16),
                   _buildSettingsCard(
                     icon: Icons.logout,
                     title: 'Déconnexion',
                     subtitle: 'Déconnectez-vous de votre compte',
-                    color: const Color(0xFF79C141), // Nuance de vert
-                    onTap: () {
-                      Auth().signOut();
+                    color: const Color(0xFF79C141),
+                    onTap: () async {
+                      await Auth().signOut();
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => LoginPage()),
+                      );
                     },
                   ),
                 ],
@@ -238,27 +245,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         );
       default:
-        return GridView.count(
-          crossAxisCount: 2,
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          children: [
-            CategoryCard(
-                title: 'Température', icon: Icons.thermostat, value: '25°C'),
-            CategoryCard(
-                title: 'Humidité', icon: Icons.water_drop, value: '60%'),
-            CategoryCard(
-                title: 'Humidité du Sol', icon: Icons.grass, value: '45%'),
-            CategoryCard(
-                title: 'Détection d\'Incendie',
-                icon: Icons.local_fire_department,
-                value: 'Sécurisé'),
-          ],
-        );
+        return const AcceuilPage();
     }
   }
 
-  // Helper method to build a settings card with animation
   Widget _buildSettingsCard({
     required IconData icon,
     required String title,
@@ -267,22 +257,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required VoidCallback onTap,
   }) {
     return GestureDetector(
-      onTapDown: (_) {
-        setState(() {
-          _isCardTapped = true;
-        });
-      },
+      onTapDown: (_) => setState(() => _isCardTapped = true),
       onTapUp: (_) {
-        setState(() {
-          _isCardTapped = false;
-        });
+        setState(() => _isCardTapped = false);
         onTap();
       },
-      onTapCancel: () {
-        setState(() {
-          _isCardTapped = false;
-        });
-      },
+      onTapCancel: () => setState(() => _isCardTapped = false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         transform: Matrix4.identity()..scale(_isCardTapped ? 0.95 : 1.0),
@@ -298,10 +278,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.2), // Green shade with opacity
+                    color: color.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(icon, size: 30, color: color), // Green icon
+                  child: Icon(icon, size: 30, color: color),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -391,104 +371,12 @@ class _AnimatedNotificationIconState extends State<AnimatedNotificationIcon>
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.red,
-              border: Border.all(color: Colors.white, width: 2),
+              border: Border.all(
+                  color: const Color.fromARGB(255, 255, 255, 255), width: 2),
             ),
           ),
         ),
       ],
-    );
-  }
-}
-
-class ControlWidget extends StatelessWidget {
-  final String title;
-  final bool isOn;
-  final VoidCallback onToggle;
-
-  const ControlWidget(
-      {super.key,
-      required this.title,
-      required this.isOn,
-      required this.onToggle});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-            colors: isOn
-                ? [
-                    const Color.fromARGB(255, 222, 241, 223),
-                    const Color.fromARGB(255, 30, 50, 7)
-                  ]
-                : [Colors.red, Colors.orange]),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(color: Colors.black26, blurRadius: 6, spreadRadius: 2)
-        ],
-      ),
-      padding: EdgeInsets.all(16),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(title,
-              style:
-                  TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-          SizedBox(height: 10),
-          ElevatedButton(
-            onPressed: onToggle,
-            style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: isOn ? Colors.green : Colors.red),
-            child: Text(isOn ? 'ON' : 'OFF'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class CategoryCard extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final String value;
-
-  const CategoryCard(
-      {super.key,
-      required this.title,
-      required this.icon,
-      required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [
-          const Color.fromARGB(255, 254, 254, 254),
-          const Color.fromARGB(255, 205, 218, 192)
-        ]),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(color: Colors.black26, blurRadius: 6, spreadRadius: 2)
-        ],
-      ),
-      padding: EdgeInsets.all(16),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 50, color: const Color(0xFF79C141)), // Green icon
-          SizedBox(height: 10),
-          Text(title,
-              style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: const Color.fromARGB(255, 5, 0, 0))),
-          Text(value,
-              style: TextStyle(
-                  color: const Color(0xFF79C141), // Green text
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold)),
-        ],
-      ),
     );
   }
 }

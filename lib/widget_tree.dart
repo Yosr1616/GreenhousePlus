@@ -117,7 +117,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 
                   // Title
                   const Text(
-                    "Verify Your Email",
+                    "Vérification d'E-mail",
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
@@ -128,12 +128,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 
                   // Message
                   const Text(
-                    "A verification email has been sent to your email address. "
-                    "Please check your inbox and click on the link to activate your account.",
+                    "Nous vous avons envoyé un e-mail de vérification."
+                    " Consultez votre boîte de réception et cliquez sur le lien pour activer votre compte.",
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.white70,
+                      color: Color.fromARGB(179, 244, 244, 244),
                     ),
                   ),
                   const SizedBox(height: 30),
@@ -152,8 +152,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                         await _auth.sendEmailVerification();
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text("Verification email resent!"),
-                            backgroundColor: Colors.green,
+                            content: Text("E-mail de vérification renvoyé!"),
+                            backgroundColor: Color.fromARGB(255, 127, 199, 129),
                           ),
                         );
                       } catch (e) {
@@ -167,7 +167,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                     },
                     icon: const Icon(Icons.email_outlined, color: Colors.white),
                     label: const Text(
-                      "Renvoyer L'E-mail",
+                      "Renvoyer L'email",
                       style: TextStyle(color: Colors.white),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -191,14 +191,12 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => LoginPage(
-                              showRegister:
-                                  true), // Force l'affichage du formulaire d'inscription
-                        ),
+                            builder: (context) =>
+                                PlantHome(isFromSettings: false)),
                       );
                     },
                     child: const Text(
-                      "Changer l'E-mail",
+                      "Changer l'email",
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

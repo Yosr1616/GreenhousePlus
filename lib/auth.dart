@@ -3,37 +3,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 class Auth {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
 
+  // Getters
   User? get currentUser => _firebaseAuth.currentUser;
-
   Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
+  bool get isEmailVerified => _firebaseAuth.currentUser?.emailVerified ?? false;
 
-  /// ✅ **Connexion avec email et mot de passe (bloquer si l'email n'est pas vérifié)**
-  Future<void> signInWithEmailAndPassword({
-    required String email,
-    required String password,
-  }) async {
-    try {
-      final userCredential = await _firebaseAuth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-
-      await userCredential.user
-          ?.reload(); // Actualiser les données de l'utilisateur
-
-      if (userCredential.user?.emailVerified == false) {
-        await userCredential.user
-            ?.sendEmailVerification(); // Renvoyer l'email de vérification
-        throw Exception(
-            "Veuillez vérifier votre email avant de vous connecter. Un nouvel email de vérification a été envoyé.");
-      }
-    } on FirebaseAuthException catch (e) {
-      throw Exception(_getAuthErrorMessage(e.code));
-    }
-  }
-
-  /// ✅ **Inscription avec email et mot de passe (empêcher l'utilisation tant que l'email n'est pas vérifié)**
-  Future<void> createUserWithEmailAndPassword({
+  /// Inscription avec email et mot de passe
+  Future<UserCredential> createUserWithEmailAndPassword({
     required String email,
     required String password,
   }) async {
@@ -43,25 +19,45 @@ class Auth {
         password: password,
       );
 
-      // Envoyer l'email de vérification
       await userCredential.user?.sendEmailVerification();
-      await userCredential.user
-          ?.reload(); // Actualiser les données de l'utilisateur
+      await userCredential.user?.reload();
 
-      throw Exception(
-          "Compte créé ! Veuillez vérifier votre email avant de vous connecter.");
+      return userCredential; // Retourne les credentials pour utilisation ultérieure
     } on FirebaseAuthException catch (e) {
       throw Exception(_getAuthErrorMessage(e.code));
     }
   }
 
-  /// ✅ **Déconnexion**
+  /// Connexion avec email et mot de passe
+  Future<UserCredential> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final userCredential = await _firebaseAuth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      if (userCredential.user?.emailVerified != true) {
+        await signOut();
+        throw Exception(
+            "Veuillez vérifier votre email avant de vous connecter.");
+      }
+
+      return userCredential;
+    } on FirebaseAuthException catch (e) {
+      throw Exception(_getAuthErrorMessage(e.code));
+    }
+  }
+
+  /// Déconnexion
   Future<void> signOut() async {
     await _firebaseAuth.signOut();
   }
 
-  /// ✅ **Envoyer un email de réinitialisation du mot de passe**
-  Future<void> sendPasswordResetEmail({required String email}) async {
+  /// Envoi d'email de réinitialisation
+  Future<void> sendPasswordResetEmail(String email) async {
     try {
       await _firebaseAuth.sendPasswordResetEmail(email: email);
     } on FirebaseAuthException catch (e) {
@@ -69,21 +65,19 @@ class Auth {
     }
   }
 
-  /// ✅ **Envoyer un email de vérification**
+  /// Envoi d'email de vérification
   Future<void> sendEmailVerification() async {
-    final user = _firebaseAuth.currentUser;
-    if (user != null && !user.emailVerified) {
-      await user.sendEmailVerification();
-    } else {
-      throw Exception(
-          "L'utilisateur n'est pas connecté ou l'email est déjà vérifié.");
+    try {
+      final user = _firebaseAuth.currentUser;
+      if (user != null && !user.emailVerified) {
+        await user.sendEmailVerification();
+      }
+    } on FirebaseAuthException catch (e) {
+      throw Exception(_getAuthErrorMessage(e.code));
     }
   }
 
-  /// ✅ **Vérifier si l'email est vérifié**
-  bool get isEmailVerified => _firebaseAuth.currentUser?.emailVerified ?? false;
-
-  /// 🔹 **Fonction utilitaire pour gérer les messages d'erreur de Firebase**
+  /// Messages d'erreur en français
   String _getAuthErrorMessage(String code) {
     switch (code) {
       case 'user-not-found':
@@ -96,6 +90,12 @@ class Auth {
         return "Le mot de passe est trop faible. Veuillez en choisir un plus fort.";
       case 'invalid-email':
         return "L'adresse email est invalide.";
+      case 'user-disabled':
+        return "Ce compte a été désactivé.";
+      case 'operation-not-allowed':
+        return "Les comptes email/mot de passe ne sont pas activés.";
+      case 'too-many-requests':
+        return "Trop de tentatives. Veuillez réessayer plus tard.";
       default:
         return "Une erreur s'est produite. Veuillez réessayer.";
     }
